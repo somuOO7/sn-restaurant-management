@@ -1,4 +1,7 @@
-import { MenuItem } from "@/types/menuItem";
+"use client";
+
+import { ShoppingCart } from "lucide-react";
+import Link from "next/link";
 import {
   Filter,
   Header,
@@ -7,45 +10,21 @@ import {
   TabSelector,
   TitleSection,
 } from "@/app/_components";
-import { ShoppingCart } from "lucide-react";
+import { useMenu } from "@/hooks/useMenu";
 import { amountFormatterWithDecimal } from "@/lib/amountFormatter";
-import Link from "next/link";
 
 export default function Page() {
+  const { filters, menu } = useMenu();
+
   const tabItems = [
     { id: "all", label: "All" },
     { id: "veg", label: "Veg" },
     { id: "non-veg", label: "Non veg" },
   ];
 
-  const filters = [
-    { id: "0", label: "All" },
-    { id: "1", label: "Starters" },
-    { id: "2", label: "Mains" },
-    { id: "3", label: "Desserts" },
-  ];
-
-  const menuItems: MenuItem[] = [
-    {
-      id: "prod-001",
-      title: "Tandoori paneer",
-      subtitle: "Smoky, charred & tender",
-      category: "veg",
-      price: 16,
-    },
-    {
-      id: "prod-002",
-      title: "Tandoori chicken",
-      subtitle: "Smoky, charred & tender",
-      category: "non-veg",
-      price: 250000,
-      image: "https://i.ibb.co/PscG8BZf/tandoori-chicken-3.webp",
-    },
-  ];
-
   return (
     <div className="p-4 flex flex-col gap-4">
-      <Header />
+      <Header type="guest-with-table" title="restaurant name" />
 
       <TitleSection />
 
@@ -57,7 +36,7 @@ export default function Page() {
 
       <p className="font-semibold text-lg">Start with something good</p>
 
-      {menuItems.map((item) => (
+      {menu.map((item) => (
         <MenuTile
           key={item.id}
           id={item.id}

@@ -9,4 +9,5 @@ export interface MenuItem {
     ingredients: string[];
     spiceLevel: number;
   };
+  filters: string[];
 }
