@@ -2,7 +2,13 @@
 
 import { useState } from "react";
 
-export default function Filter({ items }: { items: string[] }) {
+export default function Filter({
+  items,
+  onChange,
+}: {
+  items: string[];
+  onChange: (type: string) => void;
+}) {
   const [selectedFilterId, setSelectedFilterId] = useState("All");
 
   return (
@@ -11,7 +17,10 @@ export default function Filter({ items }: { items: string[] }) {
         <button
           key={idx}
           className={`px-2 py-1 rounded-xl text-xs font-semibold ${selectedFilterId === item ? "bg-black text-white" : "bg-gray-200 text-black"}`}
-          onClick={() => setSelectedFilterId(item)}
+          onClick={() => {
+            setSelectedFilterId(item);
+            onChange(item);
+          }}
         >
           {item}
         </button>

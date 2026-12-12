@@ -22,6 +22,8 @@ import { CartStorageItem } from "@/types/cartStorageItem";
 export default function Page() {
   const { filters, menu } = useMenu();
   const [menuItems, setMenuItems] = useState(menu);
+  const [categoryType, setCategoryType] = useState("all");
+  const [filterType, setFilterType] = useState("All");
   const [cartData, setCartData] = useState<CartStorageItem[] | null>(null);
 
   const tabItems = [
@@ -44,12 +46,21 @@ export default function Page() {
     return totalAmount;
   };
 
-  const filterMenu = (type: string) => {
-    if (type === "all") {
-      setMenuItems(menu);
-    } else {
-      setMenuItems(menu.filter((item) => item.category === type));
+  const filterMenu = () => {
+    let filteredMenu = menu;
+    if (categoryType !== "all") {
+      filteredMenu = filteredMenu.filter(
+        (item) => item.category === categoryType,
+      );
     }
+
+    if (filterType !== "All") {
+      filteredMenu = filteredMenu.filter((item) =>
+        item.filters.includes(filterType),
+      );
+    }
+
+    setMenuItems(filteredMenu);
   };
 
   useEffect(() => {
@@ -63,6 +74,10 @@ export default function Page() {
     setMenuItems(menu);
   }, [menu]);
 
+  useEffect(() => {
+    filterMenu();
+  }, [filterType, categoryType]);
+
   return (
     <div className="p-4 flex flex-col gap-4">
       <Header type="guest-with-table" title="restaurant name" />
@@ -74,11 +89,11 @@ export default function Page() {
       <TabSelector
         items={tabItems}
         onChange={(t) => {
-          filterMenu(t);
+          setCategoryType(t);
         }}
       />
 
-      <Filter items={filters} />
+      <Filter items={filters} onChange={(type) => setFilterType(type)} />
 
       <p className="font-semibold text-lg">Start with something good</p>
 
