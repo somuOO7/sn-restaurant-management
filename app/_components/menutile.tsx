@@ -1,10 +1,9 @@
 "use client";
 
-import { amountFormatterWithDecimal } from "@/lib/amountFormatter";
 import { Image as ImageIcon } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { amountFormatterWithDecimal } from "@/lib/amountFormatter";
 
 export default function MenuTile({
   id,
@@ -13,6 +12,8 @@ export default function MenuTile({
   category,
   price,
   image = null,
+  qty = 0,
+  onChangeQty,
 }: {
   id?: string;
   title: string;
@@ -20,9 +21,10 @@ export default function MenuTile({
   category: string;
   price: number;
   image?: string | null;
+  qty: number;
+  onChangeQty: (type: "add" | "subtract") => void;
 }) {
   const router = useRouter();
-  const [itemCount, setItemCount] = useState(0);
 
   const getCategoryColor = (category: string) => {
     switch (category) {
@@ -48,11 +50,11 @@ export default function MenuTile({
 
   const handleItemCount = (e: React.MouseEvent, type: "add" | "subtract") => {
     e.stopPropagation();
-    if (type === "add") {
-      setItemCount((prev) => prev + 1);
-    } else {
-      setItemCount((prev) => prev - 1);
-    }
+    onChangeQty(type);
+  };
+
+  const handleNavigateToDetailsPage = () => {
+    router.push(`/guest/${id}/detail`);
   };
 
   return (
@@ -62,7 +64,7 @@ export default function MenuTile({
       className="bg-white flex p-2 rounded-xl gap-2 text-left cursor-pointer border-2 border-orange-100"
       onClick={() => {
         if (id) {
-          router.push(`/guest/${id}/detail`);
+          handleNavigateToDetailsPage();
         }
       }}
     >
@@ -97,10 +99,10 @@ export default function MenuTile({
 
         <div className="flex items-center justify-between">
           <p className="font-semibold">{amountFormatterWithDecimal(price)}</p>
-          {itemCount === 0 ? (
+          {qty === 0 ? (
             <button
               className="bg-orange-100 text-orange-800 rounded-xl px-2 py-1 font-semibold text-sm"
-              onClick={(e) => handleItemCount(e, "add")}
+              onClick={handleNavigateToDetailsPage}
             >
               + Add
             </button>
@@ -112,7 +114,7 @@ export default function MenuTile({
               >
                 -
               </button>
-              <p>{itemCount}</p>
+              <p>{qty}</p>
               <button
                 className="bg-orange-100 rounded-full text-orange-800 font-semibold text-sm size-7 flex items-center justify-center"
                 onClick={(e) => handleItemCount(e, "add")}

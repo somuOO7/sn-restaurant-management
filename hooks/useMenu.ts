@@ -13,6 +13,11 @@ export const useMenu = () => {
     return data;
   }, []);
 
+  const getMenuById = useCallback(async (id: string): Promise<MenuItem> => {
+    const data = await getMenu();
+    return data.find((item) => item.id === id) || ({} as MenuItem);
+  }, []);
+
   useEffect(() => {
     let isMounted = true;
 
@@ -34,5 +39,5 @@ export const useMenu = () => {
     };
   }, [getAllMenu]);
 
-  return { filters, menu, getAllMenu };
+  return { filters, menu, getAllMenu, getMenuById };
 };

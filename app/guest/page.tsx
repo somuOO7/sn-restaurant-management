@@ -2,6 +2,7 @@
 
 import { ShoppingCart } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import {
   Filter,
   Header,
@@ -12,15 +13,55 @@ import {
 } from "@/app/_components";
 import { useMenu } from "@/hooks/useMenu";
 import { amountFormatterWithDecimal } from "@/lib/amountFormatter";
+import {
+  handleGetItemFromCart,
+  handleUpdateCartItemQty,
+} from "@/lib/localStorage";
+import { CartStorageItem } from "@/types/cartStorageItem";
 
 export default function Page() {
   const { filters, menu } = useMenu();
+  const [menuItems, setMenuItems] = useState(menu);
+  const [cartData, setCartData] = useState<CartStorageItem[] | null>(null);
 
   const tabItems = [
     { id: "all", label: "All" },
     { id: "veg", label: "Veg" },
     { id: "non-veg", label: "Non veg" },
   ];
+
+  const getTotalCartAmount = () => {
+    let totalAmount = 0;
+
+    if (cartData?.length) {
+      for (let i = 0; i < cartData?.length; i++) {
+        totalAmount +=
+          (menu.find((item) => item.id === cartData[i].id)?.price || 0) *
+          cartData[i].quantity;
+      }
+    }
+
+    return totalAmount;
+  };
+
+  const filterMenu = (type: string) => {
+    if (type === "all") {
+      setMenuItems(menu);
+    } else {
+      setMenuItems(menu.filter((item) => item.category === type));
+    }
+  };
+
+  useEffect(() => {
+    const cart = handleGetItemFromCart();
+    if (cart) {
+      setCartData(cart);
+    }
+  }, []);
+
+  useEffect(() => {
+    setMenuItems(menu);
+  }, [menu]);
 
   return (
     <div className="p-4 flex flex-col gap-4">
@@ -30,13 +71,18 @@ export default function Page() {
 
       <Search />
 
-      <TabSelector items={tabItems} />
+      <TabSelector
+        items={tabItems}
+        onChange={(t) => {
+          filterMenu(t);
+        }}
+      />
 
       <Filter items={filters} />
 
       <p className="font-semibold text-lg">Start with something good</p>
 
-      {menu.map((item) => (
+      {menuItems.map((item) => (
         <MenuTile
           key={item.id}
           id={item.id}
@@ -45,6 +91,13 @@ export default function Page() {
           category={item.category}
           price={item.price}
           image={item.image}
+          qty={
+            cartData?.find((cartItem) => cartItem.id === item.id)?.quantity || 0
+          }
+          onChangeQty={(type) => {
+            handleUpdateCartItemQty(item.id, type);
+            setCartData(handleGetItemFromCart());
+          }}
         />
       ))}
 
@@ -54,10 +107,12 @@ export default function Page() {
       >
         <div className="flex items-center gap-2 bg-gray-600 rounded-full px-4 py-1">
           <ShoppingCart />
-          <p>3</p>
+          <p>{cartData?.length}</p>
         </div>
         <h1 className="font-semibold">View cart</h1>
-        <p className="font-semibold">{amountFormatterWithDecimal(20)}</p>
+        <p className="font-semibold">
+          {amountFormatterWithDecimal(getTotalCartAmount())}
+        </p>
       </Link>
     </div>
   );

@@ -1,46 +1,39 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 import { amountFormatterWithDecimal } from "@/lib/amountFormatter";
 import { MenuItem } from "@/types/menuItem";
 import { Image as ImageIcon } from "lucide-react";
 import Image from "next/image";
 import { handleAddItemToCart } from "@/lib/localStorage";
+import { useMenu } from "@/hooks/useMenu";
 
-export default function MenuDetailPage() {
+function MenuDetailContent() {
+  const { slug } = useParams<{ slug: string }>();
   const [isAdded, setIsAdded] = useState(false);
   const [instructions, setInstructions] = useState("");
+  const [menuDetail, setMenuDetail] = useState<MenuItem | null>(null);
+
+  const { getMenuById } = useMenu();
 
   useEffect(() => {
-    setIsAdded(false);
-  }, []);
+    if (!slug) return;
+    let isMounted = true;
 
-  const menuDetail: MenuItem = {
-    id: "prod-001",
-    title: "Tandoori Chicken",
-    subtitle: "Spicy marinated chicken grilled in a tandoor",
-    price: 10,
-    image: "https://i.ibb.co/PscG8BZf/tandoori-chicken-3.webp",
-    category: "non-veg",
-    details: {
-      ingredients: [
-        "Chicken",
-        "Yogurt",
-        "Spices",
-        "Yogurt",
-        "Spices",
-        "Yogurt",
-        "Spices",
-        "Yogurt",
-        "Spices",
-        "Yogurt",
-        "Spices",
-        "Yogurt",
-        "Spices",
-      ],
-      spiceLevel: 3,
-    },
-  };
+    const loadMenuDetail = async () => {
+      const data = await getMenuById(slug);
+      if (isMounted) {
+        setMenuDetail(data);
+      }
+    };
+
+    loadMenuDetail();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [slug, getMenuById]);
 
   const getCategoryColor = (category: string) => {
     switch (category) {
@@ -63,6 +56,10 @@ export default function MenuDetailPage() {
         return "VEG";
     }
   };
+
+  if (!menuDetail) {
+    return <div className="p-4 text-sm text-gray-500">Loading...</div>;
+  }
 
   return (
     <div className="p-4 flex-1 flex flex-col gap-4 pb-28">
@@ -101,15 +98,19 @@ export default function MenuDetailPage() {
       <div className="h-0.5 w-full bg-gray-200" />
 
       {/* Spice level */}
-      <div className="flex items-center justify-between">
-        <h1 className="font-semibold">Spice level</h1>
+      {menuDetail?.details?.spiceLevel && (
+        <div className="flex items-center justify-between">
+          <h1 className="font-semibold">Spice level</h1>
 
-        <div className="flex">
-          {[...Array(menuDetail?.details?.spiceLevel)].map((_, index) => (
-            <span key={index}>🌶️</span>
-          ))}
+          <div className="flex">
+            {[...Array(menuDetail?.details?.spiceLevel ?? 0)].map(
+              (_, index) => (
+                <span key={index}>🌶️</span>
+              ),
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Ingredients */}
       <div className="flex justify-between gap-4">
@@ -141,7 +142,7 @@ export default function MenuDetailPage() {
             isAdded ? "bg-green-600" : "bg-orange-500 active:scale-[0.98]"
           }`}
           onClick={(e) =>
-            handleAddItemToCart(e, menuDetail, instructions, setIsAdded)
+            handleAddItemToCart(e, menuDetail.id, instructions, setIsAdded)
           }
         >
           {isAdded
@@ -150,5 +151,15 @@ export default function MenuDetailPage() {
         </button>
       </div>
     </div>
+  );
+}
+
+export default function MenuDetailPage() {
+  return (
+    <Suspense
+      fallback={<div className="p-4 text-sm text-gray-500">Loading...</div>}
+    >
+      <MenuDetailContent />
+    </Suspense>
   );
 }
